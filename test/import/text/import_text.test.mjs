@@ -2,7 +2,7 @@ import {test, describe} from "node:test"
 import assert from "node:assert/strict";
 
 import { importText } from "../../../src/document/import/text.js";
-import { elemFind } from "../../../src/document/xmljs/elemutil.js";
+import { createElem, createText, elemFind } from "../../../src/document/xmljs/elemutil.js";
 import { getStoryRoot } from "../../../src/document/xmljs/load.js";
 
 //-----------------------------------------------------------------------------
@@ -30,48 +30,77 @@ describe("Text import tests", {concurrency: false}, () => {
 
   //---------------------------------------------------------------------------
 
-  test("Prefixes", () => {
-    const acts = doImport([
-      "ACT One",
-      "Chapter One",
-      "Scene One",
-      "First scene.",
-      "SCENE Two",
-      "Second scene.",
-      "Act Two",
-      "Chapter Two",
-      "Scene Three",
-      "Third scene.",
-    ].join("\n\n"), {
-      linebreak: "double",
-      actprefix: "act",
-      chapterprefix: "chapter",
-      sceneprefix: "scene",
+  test("Linebreak settings control paragraph splitting without prefixes", () => {
+    const content = "First line.\r\nSecond line.\r\n\r\nThird paragraph.";
+    const expected = paragraphs => ({
+      elements: [createElem("story", {format: "mawe", version: "4"}, [
+        {
+          type: "element", name: "body",
+          elements: [createElem("act", {name: ""}, [
+            createElem("chapter", {name: ""}, [
+              createElem("scene", {name: ""}, paragraphs.map(text =>
+                createElem("p", {}, [createText(text)]))),
+            ]),
+          ])],
+        },
+      ])],
     });
 
-    assert.equal(acts.length, 2);
-    assert.equal(actName(acts[0]), "ACT One");
-    assert.equal(chapterName(acts[0], 0), "Chapter One");
-    assert.equal(sceneName(acts[0], 0, 0), "Scene One");
-    assert.equal(sceneName(acts[0], 0, 1), "SCENE Two");
-    assert.deepEqual(paragraphTexts(acts[0], 0, 1), ["Second scene."]);
-    assert.equal(actName(acts[1]), "Act Two");
-    assert.equal(chapterName(acts[1], 0), "Chapter Two");
-    assert.equal(sceneName(acts[1], 0, 0), "Scene Three");
+    const double = expected(["First line. Second line.", "Third paragraph."]);
+    assert.deepEqual(importText(content, {linebreak: "double"}), double);
+    assert.deepEqual(importText(content), double, "Default is double linebreaks");
+    assert.deepEqual(importText(content, {linebreak: "single"}), expected([
+      "First line.", "Second line.", "", "Third paragraph.",
+    ]));
   })
 
   //---------------------------------------------------------------------------
 
-  test("SingleLinebreak", () => {
-    const acts = doImport("Scene One\nFirst paragraph.\nSecond paragraph.", {
-      linebreak: "single",
-      sceneprefix: "scene",
-    });
+  test("Prefixes split the hierarchy only at the start of a paragraph", () => {
+    const content = [
+      "Before the first act.",
+      "ACT One",
+      "Before the first chapter.",
+      "Chapter One",
+      "Before the first scene.",
+      "Scene One",
+      "An act, chapter or scene inside text does not split it.",
+      "SCENE Two",
+      "Second scene.",
+      "CHAPTER Two",
+      "Another chapter.",
+      "Act Two",
+      "Last act.",
+    ].join("\n\n");
 
-    assert.equal(sceneName(acts[0], 0, 0), "Scene One");
-    assert.deepEqual(paragraphTexts(acts[0], 0, 0), [
-      "First paragraph.",
-      "Second paragraph.",
+    assert.deepEqual(doImport(content, {
+      actprefix: "act", chapterprefix: "chapter", sceneprefix: "scene",
+    }), [
+      createElem("act", {name: ""}, [
+        createElem("chapter", {name: ""}, [
+          createElem("scene", {name: ""}, [createElem("p", {}, [createText("Before the first act.")])]),
+        ]),
+      ]),
+      createElem("act", {name: "ACT One"}, [
+        createElem("chapter", {name: ""}, [
+          createElem("scene", {name: ""}, [createElem("p", {}, [createText("Before the first chapter.")])]),
+        ]),
+        createElem("chapter", {name: "Chapter One"}, [
+          createElem("scene", {name: ""}, [createElem("p", {}, [createText("Before the first scene.")])]),
+          createElem("scene", {name: "Scene One"}, [
+            createElem("p", {}, [createText("An act, chapter or scene inside text does not split it.")]),
+          ]),
+          createElem("scene", {name: "SCENE Two"}, [createElem("p", {}, [createText("Second scene.")])]),
+        ]),
+        createElem("chapter", {name: "CHAPTER Two"}, [
+          createElem("scene", {name: ""}, [createElem("p", {}, [createText("Another chapter.")])]),
+        ]),
+      ]),
+      createElem("act", {name: "Act Two"}, [
+        createElem("chapter", {name: ""}, [
+          createElem("scene", {name: ""}, [createElem("p", {}, [createText("Last act.")])]),
+        ]),
+      ]),
     ]);
   })
 })

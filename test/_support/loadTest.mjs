@@ -49,6 +49,10 @@ export async function buildTest(testFile) {
         {
           name: "mawe-test-stubs",
           setup(build) {
+            // Exercise the same Mammoth browser implementation as the renderer.
+            build.onResolve({ filter: /^mammoth$/ }, () => {
+              return { path: path.resolve(workdir, "node_modules/mammoth/mammoth.browser.js") };
+            });
             build.onResolve({ filter: /^electron-updater$/ }, () => {
               return { path: path.resolve(workdir, "test/_support/fakeUpdater.js") };
             });

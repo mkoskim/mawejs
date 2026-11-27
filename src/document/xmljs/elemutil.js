@@ -19,11 +19,10 @@ export function createElem(name, attributes = {}, elements = []) {
   }
 }
 
-export function createText(text, attributes = {}) {
+export function createText(text) {
   return {
     type: "text",
     text,
-    attributes
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "mawejs",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "description": "Editor for writers.",
   "author": "Markus Koskimies <mkoskim@gmail.com>",
   "scripts": {
@@ -27,16 +27,16 @@
     "electron-localshortcut": "^3.2.1",
     "electron-updater": "^6.8.11",
     "electron-window-state": "^5.0.3",
-    "immer": "^11.2.13",
+    "immer": "^11.2.14",
     "is-gzip": "^2.0.0",
-    "mammoth": "^1.12.3",
+    "mammoth": "^1.13.1",
     "nanoid": "^6.0.2",
     "notistack": "^3.0.2",
     "pako": "^3.0.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-infinite-scroll-component": "7.2.1",
-    "recharts": "^3.11.2",
+    "recharts": "^3.11.3",
     "slate": "^0.126.2",
     "slate-dom": "^0.126.0",
     "slate-history": "^0.113.1",
@@ -52,8 +52,8 @@
     "electron-builder": "^26.15.3",
     "electron-vite": "^5.0.0",
     "lcid": "^5.0.0",
-    "node": "^24.22.3",
-    "tar": "^7.5.24"
+    "node": "^24.23.0",
+    "tar": "^8.1.5"
   },
   "main": "./out/main/index.js",
   "build": {

@@ -29,7 +29,7 @@ import { maweFromTree } from "../../document/xmljs/load";
 import { Preview } from "./preview";
 import { ImportText } from "./importText";
 
-import mammoth from "mammoth"
+import { docxToText } from "../../document/import/docx";
 
 import fs from "../../system/localfs"
 import { CmdContext, doImport } from "../app/context";
@@ -130,7 +130,7 @@ async function getContent(filename) {
     }
     /**/
     case ".docx": return {
-      content: docxToText(file),
+      content: fs.read(file.id, null).then(docxToText),
       format: "text",
       origin: file,
     }
@@ -140,12 +140,6 @@ async function getContent(filename) {
     format: "text",
     origin: file,
   }
-}
-
-async function docxToText(file) {
-  const buffer = await fs.read(file.id, null)
-  const result = await mammoth.extractRawText({ arrayBuffer: buffer })
-  return result.value
 }
 
 /*

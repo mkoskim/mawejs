@@ -55,23 +55,21 @@ describe("XML element creation tests", { concurrency: false }, () => {
 
 //-----------------------------------------------------------------------------
 
-describe("XML text element creation tests", { concurrency: false }, () => {
+describe("XML text node creation tests", { concurrency: false }, () => {
   const cases = [
     {text: "Text", expected: {
       type: "text",
       text: "Text",
-      attributes: {}
     }},
-    {text: "Text", attributes: { a: "a" }, expected: {
+    {text: "", expected: {
       type: "text",
-      text: "Text",
-      attributes: {a: "a"}
+      text: "",
     }},
   ]
 
-  for(const {text, attributes, expected} of cases) {
-    test(`createText(${text}, ${JSON.stringify(attributes)})`, () => {
-      const elem = createText(text, attributes);
+  for(const {text, expected} of cases) {
+    test(`createText(${JSON.stringify(text)})`, () => {
+      const elem = createText(text);
       assert.deepEqual(elem, expected);
     });
   }

@@ -5,7 +5,7 @@
 //*****************************************************************************
 
 import { splitByLeadingElem, text2lines } from "../../util";
-import { createElem } from "../xmljs/elemutil";
+import { createElem, createText } from "../xmljs/elemutil";
 
 //-----------------------------------------------------------------------------
 
@@ -75,7 +75,7 @@ export function importText(content, settings = {}) {
   }
 
   function makeParagraph(line) {
-    return createElem("p", {}, [{type: "text", text: line}])
+    return createElem("p", {}, [createText(line)])
   }
 }
 
