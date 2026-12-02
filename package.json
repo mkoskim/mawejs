@@ -53,7 +53,7 @@
     "electron-vite": "^5.0.0",
     "lcid": "^5.0.0",
     "node": "^24.22.3",
-    "tar": "^7.5.24"
+    "tar": "^8.0.2"
   },
   "main": "./out/main/index.js",
   "build": {
