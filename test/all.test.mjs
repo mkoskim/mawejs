@@ -37,6 +37,7 @@ import "./load/save.test.mjs";
 //-----------------------------------------------------------------------------
 
 import "./import/text/import_text.test.mjs";
+import "./import/docx/import_docx.test.mjs";
 import "./import/moe/import_moe.test.mjs";
 
 //-----------------------------------------------------------------------------
